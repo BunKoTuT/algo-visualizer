@@ -1,0 +1,89 @@
+import {
+  buildCSR,
+  DisjointSet,
+  runBFS,
+  runDFS,
+  runDijkstra,
+  runKruskal,
+  runPrim,
+} from "./algorithms.js";
+
+let passed = 0;
+function assertEqual(actual, expected, msg) {
+  const a = JSON.stringify(actual);
+  const b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`FAIL [${msg}]: expected ${b}, got ${a}`);
+  passed++;
+}
+
+// 1. Disjoint Set Union-by-Height + Path Compression (Lec-9 Slide 15 exact exercise!)
+{
+  const ds = new DisjointSet(["0", "1", "2", "3", "4", "5", "6", "7", "8"]);
+  for (const [a, b] of [
+    ["0", "1"], ["2", "3"], ["4", "5"], ["1", "3"],
+    ["5", "6"], ["5", "7"], ["5", "8"], ["3", "5"],
+  ]) {
+    ds.union(a, b);
+  }
+  const root0 = ds.find("0");
+  assertEqual(ds.find("8"), root0, "All 9 nodes in same equivalence class");
+  assertEqual(ds.parent["0"], root0, "Path compression updates parent[0] directly to root");
+  assertEqual(ds.union("0", "8"), false, "Union on same set returns false (cycle)");
+}
+
+// 2. Lec-9 Slide 79-82 Prim's & Kruskal's MST (expected Final Cost = 10)
+{
+  const nodes = ["1", "2", "3", "4", "5", "6"].map((id) => ({ id }));
+  const edges = [
+    { u: "1", v: "2", weight: 10 },
+    { u: "1", v: "3", weight: 1 },
+    { u: "1", v: "4", weight: 5 },
+    { u: "2", v: "3", weight: 8 },
+    { u: "2", v: "5", weight: 1 },
+    { u: "2", v: "6", weight: 1 },
+    { u: "3", v: "4", weight: 3 },
+    { u: "3", v: "6", weight: 6 },
+    { u: "4", v: "5", weight: 4 },
+    { u: "5", v: "6", weight: 2 },
+  ];
+
+  const prim = runPrim(nodes, edges, "1");
+  const kruskal = runKruskal(nodes, edges);
+  assertEqual(prim[prim.length - 1].totalCost, 10, "Prim MST final cost = 10");
+  assertEqual(prim[prim.length - 1].activeEdges.length, 5, "Prim MST has |V|-1 = 5 edges");
+  assertEqual(kruskal[kruskal.length - 1].totalCost, 10, "Kruskal MST final cost = 10");
+  assertEqual(kruskal[kruskal.length - 1].activeEdges.length, 5, "Kruskal MST has 5 edges");
+  assertEqual(kruskal[kruskal.length - 1].rejectedEdges.length > 0, true, "Kruskal rejects cycle edges");
+
+  const csr = buildCSR(nodes, edges);
+  assertEqual(csr.vertexArray, [0, 3, 7, 11, 14, 17, 20], "CSR vertex offsets match degrees");
+  assertEqual(csr.edgeArray.length, 20, "CSR edge array holds 2*|E| directed entries");
+
+  // Shortest path 1 -> 6 via 1-3(1)-4(3)-5(4)-2(1)-6(1) or 1-3(1)-6(6)=7!
+  const dijkstra = runDijkstra(nodes, edges, "1", "6");
+  assertEqual(dijkstra[dijkstra.length - 1].totalCost, 7, "Dijkstra shortest path 1 -> 6 = 7");
+}
+
+// 3. Lec-9 Slide 68 & 71 BFS & DFS alphabetical traversal (A-G)
+{
+  const nodes = ["A", "B", "C", "D", "E", "F", "G"].map((id) => ({ id }));
+  const edges = [
+    { u: "A", v: "C", weight: 1 },
+    { u: "B", v: "C", weight: 1 },
+    { u: "B", v: "D", weight: 1 },
+    { u: "C", v: "D", weight: 1 },
+    { u: "C", v: "E", weight: 1 },
+    { u: "C", v: "G", weight: 1 },
+    { u: "D", v: "F", weight: 1 },
+    { u: "E", v: "F", weight: 1 },
+  ];
+
+  const bfs = runBFS(nodes, edges, "A");
+  const dfs = runDFS(nodes, edges, "A");
+  assertEqual(bfs[bfs.length - 1].visited, ["A", "C", "B", "D", "E", "G", "F"], "BFS(A) matches Lec-9 Slide 71");
+  assertEqual(dfs[dfs.length - 1].visited, ["A", "C", "B", "D", "F", "E", "G"], "DFS(A) matches Lec-9 Slide 68");
+}
+
+const msg = `All ${passed} algorithm assertions passed!`;
+if (typeof console !== "undefined") console.log(msg);
+else print(msg);
