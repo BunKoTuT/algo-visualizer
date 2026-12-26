@@ -7,7 +7,7 @@ import {
   runKruskal,
   runPrim,
   runBellmanFord,
-} from "./algorithms.js";
+} from "./algorithms.js?v=2";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -18,8 +18,8 @@ const PRESETS = {
       { id: "2", x: 170, y: 235 },
       { id: "3", x: 350, y: 235 },
       { id: "4", x: 530, y: 235 },
-      { id: "5", x: 430, y: 390 },
-      { id: "6", x: 240, y: 390 },
+      { id: "5", x: 455, y: 390 },
+      { id: "6", x: 210, y: 390 },
     ],
     edges: [
       { u: "1", v: "2", weight: 10 },
