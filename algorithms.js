@@ -3,7 +3,7 @@ export function edgeKey(u, v) {
   return u < v ? `${u}--${v}` : `${v}--${u}`;
 }
 
-// 建立鄰接串列（Adjacency List），鄰居按字母順序排列（對應 Lec-9 p.72 規則）
+// 建立鄰接串列（Adjacency List），鄰居按字母順序排列
 export function buildAdjacencyList(nodes, edges) {
   const adj = {};
   for (const n of nodes) adj[n.id] = [];
@@ -19,7 +19,7 @@ export function buildAdjacencyList(nodes, edges) {
   return adj;
 }
 
-// 建立 Compressed Sparse Row (CSR) 表示法（對應 Lec-9 p.62 & p.64）
+// 建立 Compressed Sparse Row (CSR) 表示法
 export function buildCSR(nodes, edges) {
   const sortedIds = nodes.map((n) => n.id).sort((a, b) => a.localeCompare(b));
   const adj = buildAdjacencyList(nodes, edges);
@@ -35,7 +35,7 @@ export function buildCSR(nodes, edges) {
   return { vertices: sortedIds, vertexArray, edgeArray };
 }
 
-// ==================== BFS (Lec-9 p.69–71) ====================
+// ==================== BFS ====================
 export function runBFS(nodes, edges, startId) {
   const adj = buildAdjacencyList(nodes, edges);
   if (!adj[startId]) return [];
@@ -101,7 +101,7 @@ export function runBFS(nodes, edges, startId) {
   return steps;
 }
 
-// ==================== DFS (Lec-9 p.68) ====================
+// ==================== DFS ====================
 export function runDFS(nodes, edges, startId) {
   const adj = buildAdjacencyList(nodes, edges);
   if (!adj[startId]) return [];
@@ -159,7 +159,7 @@ export function runDFS(nodes, edges, startId) {
   return steps;
 }
 
-// ==================== Disjoint Set (Lec-9 p.12–21) ====================
+// ==================== Disjoint Set ====================
 // parent[x] < 0 代表 x 是樹根，且 -(parent[x]) - 1 是樹高（對應 Union-by-Height）
 export class DisjointSet {
   constructor(ids) {
@@ -177,7 +177,7 @@ export class DisjointSet {
     const rb = this.find(b);
     if (ra === rb) return false; // 已經在同一個集合（加這條邊會形成 Cycle！）
 
-    // Union-by-Height：把較矮的樹接到較高的樹底下（Lec-9 p.13–15）
+    // Union-by-Height：把較矮的樹接到較高的樹底下
     const ha = -this.parent[ra] - 1;
     const hb = -this.parent[rb] - 1;
     if (ha < hb) {
@@ -185,7 +185,7 @@ export class DisjointSet {
     } else if (ha > hb) {
       this.parent[rb] = ra;
     } else {
-      this.parent[ra] = rb;          // 高度相同時，第一棵接到第二棵（Lec-9 p.15 規則）
+      this.parent[ra] = rb;          // 高度相同時，第一棵接到第二棵
       this.parent[rb] = -(hb + 2);   // 樹高 +1
     }
     return true;
@@ -196,7 +196,7 @@ export class DisjointSet {
   }
 }
 
-// ==================== Prim's MST (Lec-9 p.79–83) ====================
+// ==================== Prim's MST ====================
 export function runPrim(nodes, edges, startId) {
   const adj = buildAdjacencyList(nodes, edges);
   if (!adj[startId]) return [];
@@ -266,7 +266,7 @@ export function runPrim(nodes, edges, startId) {
   return steps;
 }
 
-// ==================== Kruskal's MST (Lec-9 p.78) ====================
+// ==================== Kruskal's MST ====================
 export function runKruskal(nodes, edges) {
   const ids = nodes.map((n) => n.id).sort((a, b) => a.localeCompare(b));
   const ds = new DisjointSet(ids);

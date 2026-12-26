@@ -55,9 +55,9 @@
       <label class="flex items-center gap-1.5 text-xs text-slate-400">
         Preset
         <select id="preset-select" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
-          <option value="lec9_prim">Lec-9 Prim's MST (Cost 10)</option>
-          <option value="lec9_ex">Lec-9 MST Exercise (7 Nodes)</option>
-          <option value="lec9_traversal">Lec-9 BFS/DFS Graph (A–G)</option>
+          <option value="mst_classic">Classic MST Graph (6 Nodes)</option>
+          <option value="mst_weighted">Weighted Graph (7 Nodes)</option>
+          <option value="traversal_graph">BFS / DFS Graph (A–G)</option>
           <option value="random">Random Weighted Graph</option>
         </select>
       </label>
@@ -135,7 +135,7 @@
         <div id="frontier-list" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Live CSR Representation (Lec-9 p.62 & p.64!) -->
+      <!-- Live CSR Representation -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-xl">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Live CSR Representation

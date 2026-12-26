@@ -9,10 +9,10 @@ import {
   runBellmanFord,
 } from "./algorithms.js";
 
-// ==================== PRESET GRAPHS (including Lec-9 examples!) ====================
+// ==================== PRESET GRAPHS ====================
 const PRESETS = {
-  lec9_prim: {
-    name: "Prim's MST Example (Cost = 10)",
+  mst_classic: {
+    name: "Classic MST Graph (6 Nodes)",
     nodes: [
       { id: "1", x: 350, y: 95 },
       { id: "2", x: 170, y: 235 },
@@ -34,8 +34,8 @@ const PRESETS = {
       { u: "5", v: "6", weight: 2 },
     ],
   },
-  lec9_ex: {
-    name: "MST Exercise (7 Nodes)",
+  mst_weighted: {
+    name: "Weighted Graph (7 Nodes)",
     nodes: [
       { id: "1", x: 250, y: 110 },
       { id: "2", x: 470, y: 110 },
@@ -57,7 +57,7 @@ const PRESETS = {
       { u: "5", v: "7", weight: 24 },
     ],
   },
-  lec9_traversal: {
+  traversal_graph: {
     name: "BFS / DFS Graph (A–G)",
     nodes: [
       { id: "A", x: 150, y: 315 },
@@ -618,5 +618,5 @@ speedSlider.addEventListener("input", () => {
   }
 });
 
-// Boot with Lec-9 Prim's MST example
-clonePreset("lec9_prim");
+// Boot with default preset graph
+clonePreset("mst_classic");

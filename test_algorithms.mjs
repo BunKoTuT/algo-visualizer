@@ -17,7 +17,7 @@ function assertEqual(actual, expected, msg) {
   passed++;
 }
 
-// 1. Disjoint Set Union-by-Height + Path Compression (Lec-9 Slide 15 exact exercise!)
+// 1. Disjoint Set Union-by-Height + Path Compression
 {
   const ds = new DisjointSet(["0", "1", "2", "3", "4", "5", "6", "7", "8"]);
   for (const [a, b] of [
@@ -32,7 +32,7 @@ function assertEqual(actual, expected, msg) {
   assertEqual(ds.union("0", "8"), false, "Union on same set returns false (cycle)");
 }
 
-// 2. Lec-9 Slide 79-82 Prim's & Kruskal's MST (expected Final Cost = 10)
+// 2. Prim's & Kruskal's MST (expected Final Cost = 10)
 {
   const nodes = ["1", "2", "3", "4", "5", "6"].map((id) => ({ id }));
   const edges = [
@@ -73,7 +73,7 @@ function assertEqual(actual, expected, msg) {
   );
 }
 
-// 3. Lec-9 Slide 68 & 71 BFS & DFS alphabetical traversal (A-G)
+// 3. BFS & DFS alphabetical traversal (A-G)
 {
   const nodes = ["A", "B", "C", "D", "E", "F", "G"].map((id) => ({ id }));
   const edges = [
@@ -89,8 +89,8 @@ function assertEqual(actual, expected, msg) {
 
   const bfs = runBFS(nodes, edges, "A");
   const dfs = runDFS(nodes, edges, "A");
-  assertEqual(bfs[bfs.length - 1].visited, ["A", "C", "B", "D", "E", "G", "F"], "BFS(A) matches Lec-9 Slide 71");
-  assertEqual(dfs[dfs.length - 1].visited, ["A", "C", "B", "D", "F", "E", "G"], "DFS(A) matches Lec-9 Slide 68");
+  assertEqual(bfs[bfs.length - 1].visited, ["A", "C", "B", "D", "E", "G", "F"], "BFS(A) matches expected alphabetical order");
+  assertEqual(dfs[dfs.length - 1].visited, ["A", "C", "B", "D", "F", "E", "G"], "DFS(A) matches expected alphabetical order");
 }
 
 const msg = `All ${passed} algorithm assertions passed!`;
