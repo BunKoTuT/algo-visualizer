@@ -3,6 +3,7 @@ import {
   DisjointSet,
   runBFS,
   runBellmanFord,
+  runConnectedComponents,
   runDFS,
   runDijkstra,
   runKruskal,
@@ -91,6 +92,25 @@ function assertEqual(actual, expected, msg) {
   const dfs = runDFS(nodes, edges, "A");
   assertEqual(bfs[bfs.length - 1].visited, ["A", "C", "B", "D", "E", "G", "F"], "BFS(A) matches expected alphabetical order");
   assertEqual(dfs[dfs.length - 1].visited, ["A", "C", "B", "D", "F", "E", "G"], "DFS(A) matches expected alphabetical order");
+}
+
+// 4. Connected Components (3 disconnected islands + single connected component)
+{
+  const nodes = ["A", "B", "C", "D", "E", "F", "G", "H"].map((id) => ({ id }));
+  const edges = [
+    { u: "A", v: "B", weight: 3 },
+    { u: "B", v: "C", weight: 4 },
+    { u: "A", v: "C", weight: 5 },
+    { u: "D", v: "E", weight: 2 },
+    { u: "E", v: "F", weight: 6 },
+    { u: "G", v: "H", weight: 1 },
+  ];
+  const compSteps = runConnectedComponents(nodes, edges);
+  const last = compSteps[compSteps.length - 1];
+  assertEqual(last.totalCost, 3, "Finds 3 disconnected components");
+  assertEqual(last.frontier, ["{A, B, C}", "{D, E, F}", "{G, H}"], "Groups exact equivalence classes");
+  assertEqual(last.nodeColors["A"], last.nodeColors["C"], "Same component shares color");
+  assertEqual(last.nodeColors["A"] !== last.nodeColors["D"], true, "Different components get distinct colors");
 }
 
 const msg = `All ${passed} algorithm assertions passed!`;

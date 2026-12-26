@@ -2,12 +2,13 @@ import {
   buildCSR,
   edgeKey,
   runBFS,
+  runBellmanFord,
+  runConnectedComponents,
   runDFS,
   runDijkstra,
   runKruskal,
   runPrim,
-  runBellmanFord,
-} from "./algorithms.js?v=2";
+} from "./algorithms.js?v=3";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -77,6 +78,27 @@ const PRESETS = {
       { u: "C", v: "G", weight: 1 },
       { u: "D", v: "F", weight: 2 },
       { u: "E", v: "F", weight: 3 },
+    ],
+  },
+  islands_graph: {
+    name: "Disconnected Islands (3 Components)",
+    nodes: [
+      { id: "A", x: 140, y: 150 },
+      { id: "B", x: 255, y: 120 },
+      { id: "C", x: 200, y: 265 },
+      { id: "D", x: 400, y: 155 },
+      { id: "E", x: 540, y: 140 },
+      { id: "F", x: 470, y: 275 },
+      { id: "G", x: 300, y: 390 },
+      { id: "H", x: 440, y: 390 },
+    ],
+    edges: [
+      { u: "A", v: "B", weight: 3 },
+      { u: "B", v: "C", weight: 4 },
+      { u: "A", v: "C", weight: 5 },
+      { u: "D", v: "E", weight: 2 },
+      { u: "E", v: "F", weight: 6 },
+      { u: "G", v: "H", weight: 1 },
     ],
   },
 };
@@ -234,6 +256,7 @@ function computeSteps() {
   if (algo === "kruskal") return runKruskal(nodes, edges);
   if (algo === "dijkstra") return runDijkstra(nodes, edges, startId, targetId);
   if (algo === "bellman-ford") return runBellmanFord(nodes, edges, startId, targetId);
+  if (algo === "components") return runConnectedComponents(nodes, edges);
   return [];
 }
 
@@ -295,9 +318,12 @@ function renderInspector() {
 
   if (typeof st.totalCost === "number") {
     costCard.classList.remove("hidden");
-    costLabel.textContent = ["dijkstra", "bellman-ford"].includes(algoSelect.value)
-      ? "Shortest Distance"
-      : "MST Total Cost";
+    costLabel.textContent =
+      algoSelect.value === "components"
+        ? "Components Found"
+        : ["dijkstra", "bellman-ford"].includes(algoSelect.value)
+          ? "Shortest Distance"
+          : "MST Total Cost";
     costValue.textContent = st.totalCost;
   } else {
     costCard.classList.add("hidden");
@@ -333,6 +359,7 @@ function renderGraph() {
   const inspectEdge = st?.inspectEdge || null;
   const currentNode = st?.current || null;
   const distances = st?.distances || null;
+  const nodeColors = st?.nodeColors || null;
 
   const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n]));
 
@@ -412,23 +439,32 @@ function renderGraph() {
     const isCurrent = n.id === currentNode;
     const isVisited = visitedSet.has(n.id);
     const isEdgeSrc = n.id === edgeSourceId;
+    const customColor = nodeColors ? nodeColors[n.id] : null;
 
     const circle = document.createElementNS(NS, "circle");
     circle.setAttribute("r", "22");
     circle.setAttribute(
       "fill",
-      isCurrent ? "#f59e0b" : isEdgeSrc ? "#a855f7" : isVisited ? "#0ea5e9" : "#0f172a"
+      isEdgeSrc
+        ? "#a855f7"
+        : customColor
+          ? customColor
+          : isCurrent
+            ? "#f59e0b"
+            : isVisited
+              ? "#0ea5e9"
+              : "#0f172a"
     );
     circle.setAttribute(
       "stroke",
-      isCurrent ? "#fef3c7" : isEdgeSrc ? "#e9d5ff" : isVisited ? "#7dd3fc" : "#475569"
+      isCurrent ? "#fef3c7" : isEdgeSrc ? "#e9d5ff" : customColor ? "#f8fafc" : isVisited ? "#7dd3fc" : "#475569"
     );
     circle.setAttribute("stroke-width", isCurrent || isEdgeSrc ? "3" : "2");
 
     const label = document.createElementNS(NS, "text");
     label.setAttribute("y", "5");
     label.setAttribute("text-anchor", "middle");
-    label.setAttribute("fill", isCurrent || isVisited || isEdgeSrc ? "#020617" : "#f1f5f9");
+    label.setAttribute("fill", isCurrent || isVisited || isEdgeSrc || customColor ? "#020617" : "#f1f5f9");
     label.setAttribute("font-size", "14");
     label.setAttribute("font-weight", "700");
     label.setAttribute("font-family", "system-ui, sans-serif");

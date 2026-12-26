@@ -586,3 +586,108 @@ export function runBellmanFord(nodes, edges, startId, targetId = null) {
   });
   return steps;
 }
+
+// ==================== Connected Components (Disjoint Set) ====================
+const COMPONENT_PALETTE = [
+  "#38bdf8", // sky
+  "#34d399", // emerald
+  "#a78bfa", // violet
+  "#fbbf24", // amber
+  "#fb7185", // rose
+  "#22d3ee", // cyan
+  "#fb923c", // orange
+  "#818cf8", // indigo
+];
+
+export function runConnectedComponents(nodes, edges) {
+  const ids = nodes.map((n) => n.id).sort((a, b) => a.localeCompare(b));
+  if (!ids.length) return [];
+
+  const ds = new DisjointSet(ids);
+  const sortedEdges = [...edges].sort((a, b) =>
+    edgeKey(a.u, a.v).localeCompare(edgeKey(b.u, b.v))
+  );
+
+  function buildGroups() {
+    const groups = new Map();
+    for (const id of ids) {
+      const root = ds.find(id);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(id);
+    }
+    const list = [...groups.values()];
+    const nodeColors = {};
+    list.forEach((members, idx) => {
+      const color = COMPONENT_PALETTE[idx % COMPONENT_PALETTE.length];
+      for (const m of members) nodeColors[m] = color;
+    });
+    const labels = list.map((members) => `{${members.join(", ")}}`);
+    return { count: list.length, nodeColors, labels };
+  }
+
+  const activeEdges = [];
+  const initState = buildGroups();
+  const steps = [
+    {
+      current: null,
+      visited: [...ids],
+      nodeColors: initState.nodeColors,
+      frontierLabel: "Components",
+      frontier: initState.labels,
+      activeEdges: [],
+      rejectedEdges: [],
+      inspectEdge: null,
+      totalCost: initState.count,
+      description: `Initialize Disjoint Set: ${initState.count} separate singleton components.`,
+    },
+  ];
+
+  for (const e of sortedEdges) {
+    const key = edgeKey(e.u, e.v);
+    if (ds.union(e.u, e.v)) {
+      activeEdges.push(key);
+      const state = buildGroups();
+      steps.push({
+        current: e.v,
+        visited: [...ids],
+        nodeColors: state.nodeColors,
+        frontierLabel: "Components",
+        frontier: state.labels,
+        activeEdges: [...activeEdges],
+        rejectedEdges: [],
+        inspectEdge: key,
+        totalCost: state.count,
+        description: `Edge ${e.u}–${e.v}: Union(${e.u}, ${e.v}) merged two components → ${state.count} remaining.`,
+      });
+    } else {
+      const state = buildGroups();
+      steps.push({
+        current: null,
+        visited: [...ids],
+        nodeColors: state.nodeColors,
+        frontierLabel: "Components",
+        frontier: state.labels,
+        activeEdges: [...activeEdges],
+        rejectedEdges: [],
+        inspectEdge: key,
+        totalCost: state.count,
+        description: `Edge ${e.u}–${e.v}: already in the same component (Find(${e.u}) == Find(${e.v})).`,
+      });
+    }
+  }
+
+  const finalState = buildGroups();
+  steps.push({
+    current: null,
+    visited: [...ids],
+    nodeColors: finalState.nodeColors,
+    frontierLabel: "Components",
+    frontier: finalState.labels,
+    activeEdges: [...activeEdges],
+    rejectedEdges: [],
+    inspectEdge: null,
+    totalCost: finalState.count,
+    description: `Done! Found ${finalState.count} connected component${finalState.count === 1 ? "" : "s"}: ${finalState.labels.join(" · ")}`,
+  });
+  return steps;
+}

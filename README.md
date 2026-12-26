@@ -8,13 +8,14 @@ An interactive, browser-based graph & Minimum Spanning Tree algorithm visualizer
 🌍 **Live Website:** https://bunkotut.github.io/algo-visualizer/
 
 ## Features
-- **6 Classic Graph Algorithms** with step-by-step animation & time-travel controls (`Play / Pause`, `⏮ Step Back`, `⏭ Step Forward`, speed slider):
+- **7 Classic Graph Algorithms** with step-by-step animation & time-travel controls (`Play / Pause`, `⏮ Step Back`, `⏭ Step Forward`, speed slider):
   - **BFS** — Breadth-First Search with live `Queue` state
   - **DFS** — Depth-First Search with live `Call Stack` state & backtracking
   - **Prim's MST** — Greedy incremental spanning tree with live total cost
   - **Kruskal's MST** — Powered by a custom **Disjoint Set (Union-by-Height + Path Compression)** with cycle rejection highlights and live `parent[]` array
   - **Dijkstra's Shortest Path** — Live distance relaxation badges (`d=...`) and exact shortest-path highlight
   - **Bellman-Ford Shortest Path** — Edge-by-edge relaxation passes with early-stopping detection
+  - **Connected Components** — Groups disconnected subgraphs via `DisjointSet` with color-coded islands
 - **Live CSR Inspector:** Automatically converts the current graph into **Compressed Sparse Row (`Vertex Array` + `Edge Array`)** as you edit nodes or edges
 - **Interactive Graph Editor:** Drag nodes, click to add nodes, connect weighted edges, delete elements, or generate random connected weighted graphs
 
@@ -28,6 +29,7 @@ An interactive, browser-based graph & Minimum Spanning Tree algorithm visualizer
 | **Kruskal's MST** | Sorted Edges + Disjoint Set | `O(E log E)` |
 | **Dijkstra** | Min-Priority Queue | `O((V + E) log V)` |
 | **Bellman-Ford** | Edge List Relaxation (`\|V\| - 1` passes) | `O(V · E)` |
+| **Connected Components** | Disjoint Set (`Union-Find`) | `O((V + E) · α(V))` |
 
 ## Run Locally
 

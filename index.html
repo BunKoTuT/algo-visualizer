@@ -15,7 +15,7 @@
         Graph &amp; MST Algorithm Visualizer
       </h1>
       <p class="text-xs text-slate-400">
-        Interactive BFS · DFS · Prim's MST · Kruskal's MST (Disjoint Set) · Dijkstra · Bellman-Ford · Live CSR
+        Interactive BFS · DFS · Prim's MST · Kruskal's MST · Dijkstra · Bellman-Ford · Connected Components · Live CSR
       </p>
     </div>
     <a
@@ -39,6 +39,7 @@
           <option value="dfs">DFS (Call Stack)</option>
           <option value="dijkstra">Dijkstra's Shortest Path</option>
           <option value="bellman-ford">Bellman-Ford Shortest Path</option>
+          <option value="components">Connected Components (Disjoint Set)</option>
         </select>
       </label>
 
@@ -58,6 +59,7 @@
           <option value="mst_classic">Classic MST Graph (6 Nodes)</option>
           <option value="mst_weighted">Weighted Graph (7 Nodes)</option>
           <option value="traversal_graph">BFS / DFS Graph (A–G)</option>
+          <option value="islands_graph">Disconnected Islands (3 Components)</option>
           <option value="random">Random Weighted Graph</option>
         </select>
       </label>
@@ -158,6 +160,6 @@
     </aside>
   </main>
 
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>
