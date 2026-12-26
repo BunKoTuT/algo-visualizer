@@ -9,7 +9,7 @@ import {
   runDijkstra,
   runKruskal,
   runPrim,
-} from "./algorithms.js?v=4";
+} from "./algorithms.js?v=5";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -131,6 +131,7 @@ const speedSlider = document.getElementById("speed-slider");
 const speedLabel = document.getElementById("speed-label");
 
 const stepBadge = document.getElementById("step-badge");
+const stepProgress = document.getElementById("step-progress");
 const stepDesc = document.getElementById("step-desc");
 const costCard = document.getElementById("cost-card");
 const costLabel = document.getElementById("cost-label");
@@ -307,9 +308,10 @@ function renderInspector() {
   const st = stepIndex >= 0 && stepIndex < steps.length ? steps[stepIndex] : null;
   if (!st) {
     stepBadge.textContent = "Ready";
-    stepDesc.textContent = "Choose an algorithm and click Play (or Step ⏭) to animate step-by-step.";
+    if (stepProgress) stepProgress.style.width = "0%";
+    stepDesc.textContent = "Press Play (Space) or Step (→) to visualize.";
     costCard.classList.add("hidden");
-    frontierTitle.textContent = "Data Structure State";
+    frontierTitle.textContent = "State";
     frontierList.replaceChildren();
     const span = document.createElement("span");
     span.className = "text-xs text-slate-500 italic";
@@ -318,7 +320,10 @@ function renderInspector() {
     return;
   }
 
-  stepBadge.textContent = `Step ${stepIndex + 1} / ${steps.length}`;
+  stepBadge.textContent = `${stepIndex + 1} / ${steps.length}`;
+  if (stepProgress) {
+    stepProgress.style.width = `${Math.round(((stepIndex + 1) / steps.length) * 100)}%`;
+  }
   stepDesc.textContent = st.description;
 
   if (typeof st.totalCost === "number") {
@@ -356,6 +361,20 @@ function renderInspector() {
 function renderGraph() {
   const NS = "http://www.w3.org/2000/svg";
   svg.replaceChildren();
+
+  // Soft SVG glow filters for active nodes & selected paths
+  const defs = document.createElementNS(NS, "defs");
+  defs.innerHTML = `
+    <filter id="glow-emerald" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  `;
+  svg.appendChild(defs);
 
   const st = stepIndex >= 0 && stepIndex < steps.length ? steps[stepIndex] : null;
   const visitedSet = new Set(st?.visited || []);
@@ -401,6 +420,7 @@ function renderGraph() {
       isInspect ? "#fbbf24" : isActive ? "#34d399" : isRejected ? "#fb7185" : "#334155"
     );
     line.setAttribute("stroke-width", isInspect || isActive ? "3.5" : "2");
+    if (isActive && !isInspect) line.setAttribute("filter", "url(#glow-emerald)");
     if (isRejected) line.setAttribute("stroke-dasharray", "6 5");
     if (isInspect) line.setAttribute("stroke-dasharray", "8 4");
     g.appendChild(line);
@@ -465,6 +485,7 @@ function renderGraph() {
       isCurrent ? "#fef3c7" : isEdgeSrc ? "#e9d5ff" : customColor ? "#f8fafc" : isVisited ? "#7dd3fc" : "#475569"
     );
     circle.setAttribute("stroke-width", isCurrent || isEdgeSrc ? "3" : "2");
+    if (isCurrent) circle.setAttribute("filter", "url(#glow-amber)");
 
     const label = document.createElementNS(NS, "text");
     label.setAttribute("y", "5");
@@ -582,12 +603,32 @@ modeButtons.forEach((btn) => {
     edgeSourceId = null;
     modeButtons.forEach((b) => {
       const active = b.dataset.mode === mode;
+      const isDel = b.dataset.mode === "delete";
       b.className = active
-        ? "px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer"
-        : "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-700 cursor-pointer";
+        ? isDel
+          ? "px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer transition"
+          : "px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer transition"
+        : "px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5 border border-transparent cursor-pointer transition";
     });
     renderGraph();
   });
+});
+
+// Keyboard shortcuts: Space (Play/Pause), Left/Right arrows (Step), R (Reset)
+window.addEventListener("keydown", (ev) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  if (ev.code === "Space") {
+    ev.preventDefault();
+    btnPlay.click();
+  } else if (ev.key === "ArrowRight") {
+    ev.preventDefault();
+    btnNext.click();
+  } else if (ev.key === "ArrowLeft") {
+    ev.preventDefault();
+    btnPrev.click();
+  } else if (ev.key.toLowerCase() === "r") {
+    btnReset.click();
+  }
 });
 
 presetSelect.addEventListener("change", () => {
