@@ -9,7 +9,7 @@ import {
   runDijkstra,
   runKruskal,
   runPrim,
-} from "./algorithms.js?v=6";
+} from "./algorithms.js?v=7";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -362,14 +362,16 @@ function renderGraph() {
   const NS = "http://www.w3.org/2000/svg";
   svg.replaceChildren();
 
-  // Soft SVG glow filters using userSpaceOnUse so perfectly vertical/horizontal lines (0px bbox width/height) never clip!
+  // Soft SVG glow filters:
+  // - glow-emerald uses userSpaceOnUse so perfectly vertical/horizontal <line> elements (0px bbox width/height) never clip.
+  // - glow-amber uses objectBoundingBox because <circle r="22"> lives inside a translated <g> centered at local (0, 0).
   const defs = document.createElementNS(NS, "defs");
   defs.innerHTML = `
-    <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="480">
+    <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="-20" y="-20" width="760" height="520">
       <feGaussianBlur stdDeviation="3" result="blur" />
       <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
-    <filter id="glow-amber" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="480">
+    <filter id="glow-amber" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="4" result="blur" />
       <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
