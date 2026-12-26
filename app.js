@@ -9,7 +9,7 @@ import {
   runDijkstra,
   runKruskal,
   runPrim,
-} from "./algorithms.js?v=5";
+} from "./algorithms.js?v=6";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -362,14 +362,14 @@ function renderGraph() {
   const NS = "http://www.w3.org/2000/svg";
   svg.replaceChildren();
 
-  // Soft SVG glow filters for active nodes & selected paths
+  // Soft SVG glow filters using userSpaceOnUse so perfectly vertical/horizontal lines (0px bbox width/height) never clip!
   const defs = document.createElementNS(NS, "defs");
   defs.innerHTML = `
-    <filter id="glow-emerald" x="-35%" y="-35%" width="170%" height="170%">
+    <filter id="glow-emerald" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="480">
       <feGaussianBlur stdDeviation="3" result="blur" />
       <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
-    <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+    <filter id="glow-amber" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="480">
       <feGaussianBlur stdDeviation="4" result="blur" />
       <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
