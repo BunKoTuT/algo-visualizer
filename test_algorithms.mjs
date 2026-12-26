@@ -2,6 +2,7 @@ import {
   buildCSR,
   DisjointSet,
   runBFS,
+  runBellmanFord,
   runDFS,
   runDijkstra,
   runKruskal,
@@ -59,9 +60,17 @@ function assertEqual(actual, expected, msg) {
   assertEqual(csr.vertexArray, [0, 3, 7, 11, 14, 17, 20], "CSR vertex offsets match degrees");
   assertEqual(csr.edgeArray.length, 20, "CSR edge array holds 2*|E| directed entries");
 
-  // Shortest path 1 -> 6 via 1-3(1)-4(3)-5(4)-2(1)-6(1) or 1-3(1)-6(6)=7!
+  // Shortest path 1 -> 6 via 1-3(1)-6(6)=7!
   const dijkstra = runDijkstra(nodes, edges, "1", "6");
   assertEqual(dijkstra[dijkstra.length - 1].totalCost, 7, "Dijkstra shortest path 1 -> 6 = 7");
+
+  const bf = runBellmanFord(nodes, edges, "1", "6");
+  assertEqual(bf[bf.length - 1].totalCost, 7, "Bellman-Ford shortest path 1 -> 6 = 7");
+  assertEqual(
+    bf.some((s) => s.description.includes("early stop")),
+    true,
+    "Bellman-Ford triggers early stopping when converged"
+  );
 }
 
 // 3. Lec-9 Slide 68 & 71 BFS & DFS alphabetical traversal (A-G)

@@ -464,3 +464,125 @@ export function runDijkstra(nodes, edges, startId, targetId = null) {
   });
   return steps;
 }
+
+// ==================== Bellman-Ford Shortest Path ====================
+export function runBellmanFord(nodes, edges, startId, targetId = null) {
+  const nodeIds = nodes.map((n) => n.id);
+  if (!nodeIds.includes(startId)) return [];
+
+  const dist = {};
+  const prev = {};
+  for (const id of nodeIds) {
+    dist[id] = Infinity;
+    prev[id] = null;
+  }
+  dist[startId] = 0;
+
+  const distSnapshot = () =>
+    [...nodeIds]
+      .sort((a, b) => a.localeCompare(b))
+      .map((id) => `${id}:${dist[id] === Infinity ? "∞" : dist[id]}`);
+
+  const treeEdges = () => {
+    const res = [];
+    for (const [id, p] of Object.entries(prev)) {
+      if (p !== null) res.push(edgeKey(id, p));
+    }
+    return res;
+  };
+
+  // 把每條無向邊展開成兩個方向的鬆弛檢查 (u -> v 與 v -> u)
+  const directedEdges = [];
+  for (const e of edges) {
+    directedEdges.push({ from: e.u, to: e.v, weight: e.weight, key: edgeKey(e.u, e.v) });
+    directedEdges.push({ from: e.v, to: e.u, weight: e.weight, key: edgeKey(e.u, e.v) });
+  }
+
+  const steps = [
+    {
+      current: startId,
+      visited: [startId],
+      frontierLabel: "Distances",
+      frontier: distSnapshot(),
+      distances: { ...dist },
+      activeEdges: [],
+      rejectedEdges: [],
+      inspectEdge: null,
+      description: `Initialize Bellman-Ford from ${startId}: run up to ${nodes.length - 1} relaxation passes.`,
+    },
+  ];
+
+  for (let pass = 1; pass <= nodes.length - 1; pass++) {
+    let updated = false;
+
+    for (const e of directedEdges) {
+      if (dist[e.from] !== Infinity && dist[e.from] + e.weight < dist[e.to]) {
+        const old = dist[e.to] === Infinity ? "∞" : dist[e.to];
+        dist[e.to] = dist[e.from] + e.weight;
+        prev[e.to] = e.from;
+        updated = true;
+
+        steps.push({
+          current: e.to,
+          visited: nodeIds.filter((id) => dist[id] !== Infinity),
+          frontierLabel: `Pass ${pass} Distances`,
+          frontier: distSnapshot(),
+          distances: { ...dist },
+          activeEdges: treeEdges(),
+          rejectedEdges: [],
+          inspectEdge: e.key,
+          description: `Pass ${pass}: relax ${e.from}→${e.to} (w=${e.weight}): dist[${e.to}] ${old} → ${dist[e.to]}.`,
+        });
+      }
+    }
+
+    if (!updated) {
+      steps.push({
+        current: startId,
+        visited: nodeIds.filter((id) => dist[id] !== Infinity),
+        frontierLabel: `Pass ${pass} Distances`,
+        frontier: distSnapshot(),
+        distances: { ...dist },
+        activeEdges: treeEdges(),
+        rejectedEdges: [],
+        inspectEdge: null,
+        description: `Pass ${pass}: no distances changed; early stop.`,
+      });
+      break;
+    }
+  }
+
+  // 最後標示最短路徑（若有選 Target）
+  let pathEdges = treeEdges();
+  let totalCost = null;
+  let summary = `Bellman-Ford complete from ${startId}!`;
+  if (targetId && dist[targetId] !== Infinity) {
+    const pathNodes = [];
+    const exactEdges = [];
+    let cur = targetId;
+    while (cur !== null) {
+      pathNodes.unshift(cur);
+      if (prev[cur] !== null) exactEdges.push(edgeKey(cur, prev[cur]));
+      cur = prev[cur];
+    }
+    pathEdges = exactEdges;
+    totalCost = dist[targetId];
+    summary = `Shortest path ${startId} → ${targetId}: ${pathNodes.join(" → ")} (dist = ${totalCost}).`;
+  } else if (targetId) {
+    summary = `Target ${targetId} is unreachable from ${startId}.`;
+  }
+
+  steps.push({
+    current: targetId || null,
+    visited: nodeIds.filter((id) => dist[id] !== Infinity),
+    frontierLabel: "Distances",
+    frontier: distSnapshot(),
+    distances: { ...dist },
+    activeEdges: pathEdges,
+    rejectedEdges: [],
+    inspectEdge: null,
+    totalCost,
+    description: summary,
+  });
+  return steps;
+}

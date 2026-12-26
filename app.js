@@ -6,12 +6,13 @@ import {
   runDijkstra,
   runKruskal,
   runPrim,
+  runBellmanFord,
 } from "./algorithms.js";
 
 // ==================== PRESET GRAPHS (including Lec-9 examples!) ====================
 const PRESETS = {
   lec9_prim: {
-    name: "Lec-9 Prim's MST Example (Cost = 10)",
+    name: "Prim's MST Example (Cost = 10)",
     nodes: [
       { id: "1", x: 350, y: 95 },
       { id: "2", x: 170, y: 235 },
@@ -34,7 +35,7 @@ const PRESETS = {
     ],
   },
   lec9_ex: {
-    name: "Lec-9 MST Exercise (7 Nodes)",
+    name: "MST Exercise (7 Nodes)",
     nodes: [
       { id: "1", x: 250, y: 110 },
       { id: "2", x: 470, y: 110 },
@@ -57,7 +58,7 @@ const PRESETS = {
     ],
   },
   lec9_traversal: {
-    name: "Lec-9 BFS / DFS Graph (A–G)",
+    name: "BFS / DFS Graph (A–G)",
     nodes: [
       { id: "A", x: 150, y: 315 },
       { id: "B", x: 225, y: 160 },
@@ -219,7 +220,7 @@ function syncSelectors() {
   if (sorted.includes(prevTarget)) targetSelect.value = prevTarget;
   else if (sorted.length > 1) targetSelect.value = sorted[sorted.length - 1];
 
-  targetWrap.classList.toggle("hidden", algoSelect.value !== "dijkstra");
+  targetWrap.classList.toggle("hidden", !["dijkstra", "bellman-ford"].includes(algoSelect.value));
 }
 
 function computeSteps() {
@@ -232,6 +233,7 @@ function computeSteps() {
   if (algo === "prim") return runPrim(nodes, edges, startId);
   if (algo === "kruskal") return runKruskal(nodes, edges);
   if (algo === "dijkstra") return runDijkstra(nodes, edges, startId, targetId);
+  if (algo === "bellman-ford") return runBellmanFord(nodes, edges, startId, targetId);
   return [];
 }
 
@@ -293,7 +295,9 @@ function renderInspector() {
 
   if (typeof st.totalCost === "number") {
     costCard.classList.remove("hidden");
-    costLabel.textContent = algoSelect.value === "dijkstra" ? "Shortest Distance" : "MST Total Cost";
+    costLabel.textContent = ["dijkstra", "bellman-ford"].includes(algoSelect.value)
+      ? "Shortest Distance"
+      : "MST Total Cost";
     costValue.textContent = st.totalCost;
   } else {
     costCard.classList.add("hidden");
