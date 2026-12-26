@@ -1,6 +1,7 @@
 import {
   buildCSR,
   edgeKey,
+  runAStar,
   runBFS,
   runBellmanFord,
   runConnectedComponents,
@@ -8,7 +9,7 @@ import {
   runDijkstra,
   runKruskal,
   runPrim,
-} from "./algorithms.js?v=3";
+} from "./algorithms.js?v=4";
 
 // ==================== PRESET GRAPHS ====================
 const PRESETS = {
@@ -242,7 +243,10 @@ function syncSelectors() {
   if (sorted.includes(prevTarget)) targetSelect.value = prevTarget;
   else if (sorted.length > 1) targetSelect.value = sorted[sorted.length - 1];
 
-  targetWrap.classList.toggle("hidden", !["dijkstra", "bellman-ford"].includes(algoSelect.value));
+  targetWrap.classList.toggle(
+    "hidden",
+    !["dijkstra", "bellman-ford", "astar"].includes(algoSelect.value)
+  );
 }
 
 function computeSteps() {
@@ -256,6 +260,7 @@ function computeSteps() {
   if (algo === "kruskal") return runKruskal(nodes, edges);
   if (algo === "dijkstra") return runDijkstra(nodes, edges, startId, targetId);
   if (algo === "bellman-ford") return runBellmanFord(nodes, edges, startId, targetId);
+  if (algo === "astar") return runAStar(nodes, edges, startId, targetId);
   if (algo === "components") return runConnectedComponents(nodes, edges);
   return [];
 }
@@ -321,7 +326,7 @@ function renderInspector() {
     costLabel.textContent =
       algoSelect.value === "components"
         ? "Components Found"
-        : ["dijkstra", "bellman-ford"].includes(algoSelect.value)
+        : ["dijkstra", "bellman-ford", "astar"].includes(algoSelect.value)
           ? "Shortest Distance"
           : "MST Total Cost";
     costValue.textContent = st.totalCost;

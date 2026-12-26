@@ -691,3 +691,157 @@ export function runConnectedComponents(nodes, edges) {
   });
   return steps;
 }
+
+// ==================== A* Search (Admissible Scaled-Euclidean Heuristic) ====================
+export function runAStar(nodes, edges, startId, targetId = null) {
+  const adj = buildAdjacencyList(nodes, edges);
+  if (!adj[startId]) return [];
+
+  const sortedIds = nodes.map((n) => n.id).sort((a, b) => a.localeCompare(b));
+  const goalId = targetId && adj[targetId] ? targetId : sortedIds[sortedIds.length - 1];
+  const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+  // Compute an admissible Euclidean scale: min(weight / pixelDist) across all edges
+  // Guarantees h(u) <= true shortest-path cost via the triangle inequality!
+  let minScale = Infinity;
+  for (const e of edges) {
+    const a = nodeById[e.u];
+    const b = nodeById[e.v];
+    if (!a || !b || a.x === undefined || b.x === undefined) continue;
+    const px = Math.hypot(a.x - b.x, a.y - b.y);
+    if (px > 0) minScale = Math.min(minScale, e.weight / px);
+  }
+  const hScale = Number.isFinite(minScale) ? minScale : 0;
+
+  function heuristic(id) {
+    const a = nodeById[id];
+    const b = nodeById[goalId];
+    if (!a || !b || a.x === undefined || b.x === undefined) return 0;
+    return hScale * Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  const gScore = {};
+  const fScore = {};
+  const prev = {};
+  for (const id of sortedIds) {
+    gScore[id] = Infinity;
+    fScore[id] = Infinity;
+    prev[id] = null;
+  }
+  gScore[startId] = 0;
+  fScore[startId] = heuristic(startId);
+
+  const openSet = new Set([startId]);
+  const closedSet = new Set();
+
+  const openSnapshot = () =>
+    [...openSet]
+      .sort((a, b) => fScore[a] - fScore[b] || a.localeCompare(b))
+      .map((id) => `${id}:f=${fScore[id].toFixed(1)}`);
+
+  const treeEdges = () => {
+    const res = [];
+    for (const [id, p] of Object.entries(prev)) {
+      if (p !== null) res.push(edgeKey(id, p));
+    }
+    return res;
+  };
+
+  const steps = [
+    {
+      current: startId,
+      visited: [],
+      frontierLabel: "Open Set (f=g+h)",
+      frontier: openSnapshot(),
+      distances: { ...gScore },
+      activeEdges: [],
+      rejectedEdges: [],
+      inspectEdge: null,
+      description: `Initialize A* (${startId} → ${goalId}): g[${startId}]=0, h[${startId}]=${heuristic(startId).toFixed(1)}.`,
+    },
+  ];
+
+  while (openSet.size > 0) {
+    let u = null;
+    let bestF = Infinity;
+    for (const id of openSet) {
+      if (fScore[id] < bestF || (fScore[id] === bestF && u && id.localeCompare(u) < 0)) {
+        bestF = fScore[id];
+        u = id;
+      }
+    }
+    if (u === null) break;
+
+    openSet.delete(u);
+    closedSet.add(u);
+
+    steps.push({
+      current: u,
+      visited: [...closedSet],
+      frontierLabel: "Open Set (f=g+h)",
+      frontier: openSnapshot(),
+      distances: { ...gScore },
+      activeEdges: treeEdges(),
+      rejectedEdges: [],
+      inspectEdge: prev[u] ? edgeKey(u, prev[u]) : null,
+      description: `Expand ${u} with lowest f=${fScore[u].toFixed(1)} (g=${gScore[u]}, h=${heuristic(u).toFixed(1)}).`,
+    });
+
+    if (u === goalId) break;
+
+    for (const nb of adj[u]) {
+      if (closedSet.has(nb.to)) continue;
+      const tentativeG = gScore[u] + nb.weight;
+      if (tentativeG < gScore[nb.to]) {
+        const oldG = gScore[nb.to] === Infinity ? "∞" : gScore[nb.to];
+        gScore[nb.to] = tentativeG;
+        fScore[nb.to] = tentativeG + heuristic(nb.to);
+        prev[nb.to] = u;
+        openSet.add(nb.to);
+
+        steps.push({
+          current: u,
+          visited: [...closedSet],
+          frontierLabel: "Open Set (f=g+h)",
+          frontier: openSnapshot(),
+          distances: { ...gScore },
+          activeEdges: treeEdges(),
+          rejectedEdges: [],
+          inspectEdge: nb.key,
+          description: `Update ${nb.to} via ${u}–${nb.to}: g ${oldG} → ${tentativeG}, f=${fScore[nb.to].toFixed(1)}.`,
+        });
+      }
+    }
+  }
+
+  let pathEdges = treeEdges();
+  let totalCost = null;
+  let summary = `Target ${goalId} is unreachable from ${startId}.`;
+  if (gScore[goalId] !== Infinity) {
+    const pathNodes = [];
+    const exactEdges = [];
+    let cur = goalId;
+    while (cur !== null) {
+      pathNodes.unshift(cur);
+      if (prev[cur] !== null) exactEdges.push(edgeKey(cur, prev[cur]));
+      cur = prev[cur];
+    }
+    pathEdges = exactEdges;
+    totalCost = gScore[goalId];
+    summary = `A* found optimal path ${startId} → ${goalId}: ${pathNodes.join(" → ")} (dist = ${totalCost}, expanded ${closedSet.size}/${nodes.length} nodes).`;
+  }
+
+  steps.push({
+    current: goalId,
+    visited: [...closedSet],
+    frontierLabel: "Open Set (f=g+h)",
+    frontier: openSnapshot(),
+    distances: { ...gScore },
+    activeEdges: pathEdges,
+    rejectedEdges: [],
+    inspectEdge: null,
+    totalCost,
+    description: summary,
+  });
+  return steps;
+}

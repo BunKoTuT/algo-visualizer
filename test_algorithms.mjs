@@ -1,6 +1,7 @@
 import {
   buildCSR,
   DisjointSet,
+  runAStar,
   runBFS,
   runBellmanFord,
   runConnectedComponents,
@@ -111,6 +112,41 @@ function assertEqual(actual, expected, msg) {
   assertEqual(last.frontier, ["{A, B, C}", "{D, E, F}", "{G, H}"], "Groups exact equivalence classes");
   assertEqual(last.nodeColors["A"], last.nodeColors["C"], "Same component shares color");
   assertEqual(last.nodeColors["A"] !== last.nodeColors["D"], true, "Different components get distinct colors");
+}
+
+// 5. A* Search with admissible scaled-Euclidean heuristic (matches Dijkstra optimality)
+{
+  const nodes = [
+    { id: "1", x: 350, y: 95 },
+    { id: "2", x: 170, y: 235 },
+    { id: "3", x: 350, y: 235 },
+    { id: "4", x: 530, y: 235 },
+    { id: "5", x: 455, y: 390 },
+    { id: "6", x: 210, y: 390 },
+  ];
+  const edges = [
+    { u: "1", v: "2", weight: 10 },
+    { u: "1", v: "3", weight: 1 },
+    { u: "1", v: "4", weight: 5 },
+    { u: "2", v: "3", weight: 8 },
+    { u: "2", v: "5", weight: 1 },
+    { u: "2", v: "6", weight: 1 },
+    { u: "3", v: "4", weight: 3 },
+    { u: "3", v: "6", weight: 6 },
+    { u: "4", v: "5", weight: 4 },
+    { u: "5", v: "6", weight: 2 },
+  ];
+  for (const target of ["2", "4", "5", "6"]) {
+    const a = runAStar(nodes, edges, "1", target);
+    const d = runDijkstra(nodes, edges, "1", target);
+    assertEqual(
+      a[a.length - 1].totalCost,
+      d[d.length - 1].totalCost,
+      `A* optimal cost 1 -> ${target} matches Dijkstra`
+    );
+  }
+  const unreachable = runAStar([...nodes, { id: "9", x: 650, y: 80 }], edges, "1", "9");
+  assertEqual(unreachable[unreachable.length - 1].totalCost, null, "A* reports unreachable target");
 }
 
 const msg = `All ${passed} algorithm assertions passed!`;
